@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every pair of positive coprime integers $a<b$ and every integer $k\\ge 3$, compute the Apéry spectrum of $A_0=\\{0,a,b,kb\\}$ at modulus $d=kb$.",
+      "id": "family_domain",
+      "lean_fragment": "∀ a b k : ℕ, 0 < a → a < b → Nat.Coprime a b → 3 ≤ k →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The two numerical semigroups are $S_1=\\langle a,b,d\\rangle$ and $S_2=\\langle d-a,d-b,d\\rangle$. For $1\\le s<d$ set $B_i=\\{s: id-s\\notin S_1\\}$ for $i\\ge 1$ and $R_j=\\{s: jd+s\\notin S_2\\}$ for $j\\ge 0$.",
+      "id": "source_blocks",
+      "lean_fragment": "noncomputable def ChaudharyKhandelwalKb.leftCount (a b k i : ℕ) : ℕ := by\n  classical\n  let d := k * b\n  exact intervalCount d (fun s => i * d - s ∉ generated a b d)\n\n/-- The source count γⱼ for j ≥ 0, expressed by membership in S₂. -/\nnoncomputable def ChaudharyKhandelwalKb.rightCount (a b k j : ℕ) : ℕ := by\n  classical\n  let d := k * b\n  exact intervalCount d (fun s => j * d + s ∉ generated (d - a) (d - b) d)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For any such hole set $X$, let $f(X)$ count the nonempty integer intervals contained in $X$.",
+      "id": "interval_count",
+      "lean_fragment": "(((Finset.Ico 1 d).product (Finset.Ico 1 d)).filter fun endpoints =>\n    endpoints.1 ≤ endpoints.2 ∧\n      (∀ s ∈ Finset.Icc endpoints.1 endpoints.2, hole s)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target tests membership for each position $n$ using pairs $0\\le x<b$, $0\\le y<k$. For the generator pair $(p,q)=(a,b)$ or $(d-a,d-b)$, the test succeeds if some $px+qy$ is congruent to $n$ modulo $d$ and at most $n$.",
+      "id": "rectangle_membership",
+      "lean_fragment": "def ChaudharyKhandelwalKb.hasRepresentative (b k p q n : ℕ) : Bool :=\n  let d := k * b\n  (List.range b).any fun x =>\n    (List.range k).any fun y =>\n      let w := p * x + q * y\n      decide (w % d = n % d ∧ w ≤ n)\n\n/-- Combine both streams of counts and sort the positive terms with multiplicity. -/\ndef ChaudharyKhandelwalKb.positiveSpectrum (limit : ℕ) (left right : ℕ → ℕ) : List ℕ :=\n  let counts := ((List.range (limit - 1)).map fun i => left (i + 1)) ++\n    (List.range limit).map right\n  (counts.filter (fun n => 0 < n)).mergeSort (· ≥ ·)\n\n/-- The finite computation from a, b and k alone. The list is padded by zeros in the spectrum. -/\ndef ChaudharyKhandelwalKb.evaluate (a b k : ℕ) : List ℕ :=\n  let d := k * b\n  positiveSpectrum (b + k - 2)\n    (fun i => intervalCount d (fun s => hasRepresentative b k a b (i * d - s) = false))\n    (fun j => intervalCount d (fun s => hasRepresentative b k (d - a) (d - b) (j * d + s) = false))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With $L=b+k-2$, it checks that the resulting positive counts for $1\\le i<L$ and $0\\le j<L$ give exactly the source spectrum and that both source counts vanish at indices at least $L$.",
+      "id": "left_zero_tail",
+      "lean_fragment": "(∀ i : ℕ, limit ≤ i → leftCount a b k i = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "both source counts vanish at indices at least $L$.",
+      "id": "right_zero_tail",
+      "lean_fragment": "(∀ j : ℕ, limit ≤ j → rightCount a b k j = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The spectrum sorts the values $f(B_i)$ and $f(R_j)$ together, keeping repetitions and padding with zeros.",
+      "id": "complete_spectrum",
+      "lean_fragment": "evaluate a b k = positiveSpectrum limit (leftCount a b k) (rightCount a b k)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
+  "reading": {
+    "en": {
+      "contribution": "The target states correctness of a finite rectangle computation and gives a common cutoff for the two source streams. It represents the spectrum by its sorted list of positive entries, with zeros understood thereafter.",
+      "credit": "Prashant Chaudhary and Kapil Khandelwal pose the named family in arXiv:2611.33046v1, §8(2), p. 21. The fixed TrureTuring declaration CKApery.family_spectrum records a computation for that family.",
+      "motivation": "The Apéry spectrum summarizes two streams of semigroup hole counts. Computing it uniformly at d = kb gives every ordered entry, including its multiplicity and the zero tail.",
+      "statement": "For every pair of positive coprime integers $a<b$ and every integer $k\\ge 3$, compute the Apéry spectrum of $A_0=\\{0,a,b,kb\\}$ at modulus $d=kb$. Give the entire weakly decreasing sequence, including repeated values and the zero tail.",
+      "title": "Chaudhary–Khandelwal’s Apéry spectrum question at modulus kb for {0, a, b, kb}"
+    },
+    "zh": {
+      "contribution": "形式化目标陈述有限矩形搜索的正确性和两列源计数的共同消失界。谱用排序后的正值列表表示，列表结束后补零。",
+      "credit": "Prashant Chaudhary 和 Kapil Khandelwal 在 arXiv:2611.33046v1 第 8 节第 (2) 问第 21 页提出该集合族。TrureTuring 固定提交中有对此族的计算声明 CKApery.family_spectrum。",
+      "motivation": "Apéry 谱汇总两个数值半群逐块的空缺区间数。在公共模数 d = kb 下统一计算，可确定谱中每一项、重复值的重数以及补零的位置。",
+      "statement": "对每一对互素正整数 $a<b$ 和每个整数 $k\\ge 3$，计算 $A_0=\\{0,a,b,kb\\}$ 在模数 $d=kb$ 下的 Apéry 谱。给出完整的非递增序列，保留重复值，并在所有正项之后补零。",
+      "title": "Chaudhary–Khandelwal 关于 {0, a, b, kb} 在模数 kb 下的 Apéry 谱问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-130933-3A59-ChaudharyKhandelwalAperySpectrumKb",
+  "review_scope": {
+    "boundary_cases": "The family includes a = 1 and k = 3. The right stream includes j = 0, endpoints may coincide, and both tails start at L inclusive. Residue zero is a semigroup member on both sides.",
+    "correspondence": {
+      "conclusion": "The target states that both reference streams vanish at indices at least b+k-2 and that the bounded evaluator returns the sorted positive source counts. This list with zero padding determines every spectrum entry.",
+      "correspondence": "For positive interior positions, membership at i*d-s and j*d+s is equivalent to satisfying the paper’s thresholds. The bounded representatives realize the same tests, and the interval count and list equality express the ordered spectrum.",
+      "definitions": "Sections 2 and 3 attach two numerical semigroups, Apéry thresholds at the shared modulus and strict threshold hole sets. The spectrum sorts both streams of contained interval counts with multiplicity and zero padding.",
+      "hypotheses": "The target universally quantifies a, b and k and uses the exact guards 0 < a, a < b, Nat.Coprime a b and 3 ≤ k. The shared modulus is d = k*b.",
+      "reviewer": "site-review-29LBCJZx0n4ERWB7q_N8qRIKYCW5Ff7pkETMPfFkuMY",
+      "scope": "The target covers the exact named family at d = kb. Nearby §8 questions concern similar ordering, extensions to more elements and a structural overshoot criterion. The broader §8(2) invitation has additional families.",
+      "source_statement": "Section 8(2), p. 21 asks for the spectrum at the maximal modulus d for other complete-intersection families and explicitly names {0,a,b,kb} with 0 < a < b, coprime a and b, and k ≥ 3."
+    },
+    "dependencies": "Paper dependencies are §2, pp. 5–6 and §§3.1–3.2, pp. 7–8. The target uses Mathlib additive closures, finite interval counting, natural arithmetic and list sorting. TrureTuring supplies fixed correspondence evidence for the rectangle and an indexed spectrum computation.",
+    "domains": "All parameters, block indices and residues are naturals. The first stream starts at 1 and the second starts at 0. Tested endpoint pairs lie in [1,d) and each candidate interval contains its endpoints.",
+    "nonvacuity": "The triple (1, 2, 3) satisfies the domain and gives a right hole at s = 1, j = 0. Correctness compares a fixed arithmetic evaluator with the independent semantics of additive closure.",
+    "preparer": "site-publication-d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
+    "reviewer": "site-review-29LBCJZx0n4ERWB7q_N8qRIKYCW5Ff7pkETMPfFkuMY",
+    "source_sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a",
+    "target_digest": "7f58433d72df7dea12f05e6a9494287a08c1651e91a78565a556159c5cbe2dfb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Prashant Chaudhary",
+      "Kapil Khandelwal"
+    ],
+    "locator": "§8(2), “Other families,” p. 21 (printed and PDF), the family explicitly named in the question.",
+    "path": "README.md",
+    "prior_credit": "Chaudhary and Khandelwal posed the named family in §8(2). Their Theorem 5.4 computes the spectrum for k = 2 at modulus b. The TrureTuring dossier records a subsequent formal computation for k ≥ 3 at modulus kb.",
+    "revision": "d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
+    "sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a"
+  },
+  "source_digest": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a",
+  "sources": {
+    "README.md": {
+      "sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Group.Submonoid.Basic\nimport Mathlib.Data.Finset.Prod\nimport Mathlib.Data.Nat.GCD.Basic\nimport Mathlib.Order.Interval.Finset.Nat\n\ndef ChaudharyKhandelwalKb.generated (p q d : ℕ) : AddSubmonoid ℕ :=\n  AddSubmonoid.closure ({p, q, d} : Set ℕ)\n\nopen ChaudharyKhandelwalKb\n\n/-- The number of nonempty intervals within the hole positions of one block. -/\ndef ChaudharyKhandelwalKb.intervalCount (d : ℕ) (hole : ℕ → Prop)\n    [DecidablePred hole] : ℕ :=\n  (((Finset.Ico 1 d).product (Finset.Ico 1 d)).filter fun endpoints =>\n    endpoints.1 ≤ endpoints.2 ∧\n      (∀ s ∈ Finset.Icc endpoints.1 endpoints.2, hole s)).card\n\n/-- The source count βᵢ for i ≥ 1, expressed by membership in S₁. -/\nnoncomputable def ChaudharyKhandelwalKb.leftCount (a b k i : ℕ) : ℕ := by\n  classical\n  let d := k * b\n  exact intervalCount d (fun s => i * d - s ∉ generated a b d)\n\n/-- The source count γⱼ for j ≥ 0, expressed by membership in S₂. -/\nnoncomputable def ChaudharyKhandelwalKb.rightCount (a b k j : ℕ) : ℕ := by\n  classical\n  let d := k * b\n  exact intervalCount d (fun s => j * d + s ∉ generated (d - a) (d - b) d)\n\n/-- Test whether the rectangle supplies a representative no larger than n in its residue. -/\ndef ChaudharyKhandelwalKb.hasRepresentative (b k p q n : ℕ) : Bool :=\n  let d := k * b\n  (List.range b).any fun x =>\n    (List.range k).any fun y =>\n      let w := p * x + q * y\n      decide (w % d = n % d ∧ w ≤ n)\n\n/-- Combine both streams of counts and sort the positive terms with multiplicity. -/\ndef ChaudharyKhandelwalKb.positiveSpectrum (limit : ℕ) (left right : ℕ → ℕ) : List ℕ :=\n  let counts := ((List.range (limit - 1)).map fun i => left (i + 1)) ++\n    (List.range limit).map right\n  (counts.filter (fun n => 0 < n)).mergeSort (· ≥ ·)\n\n/-- The finite computation from a, b and k alone. The list is padded by zeros in the spectrum. -/\ndef ChaudharyKhandelwalKb.evaluate (a b k : ℕ) : List ℕ :=\n  let d := k * b\n  positiveSpectrum (b + k - 2)\n    (fun i => intervalCount d (fun s => hasRepresentative b k a b (i * d - s) = false))\n    (fun j => intervalCount d (fun s => hasRepresentative b k (d - a) (d - b) (j * d + s) = false))\n\n/-- Chaudhary and Khandelwal, arXiv:2611.33046v1, §8(2), for the named family at d = kb. -/\ndef wishpool_target_prop : Prop :=\n  ∀ a b k : ℕ, 0 < a → a < b → Nat.Coprime a b → 3 ≤ k →\n    let limit := b + k - 2\n    (∀ i : ℕ, limit ≤ i → leftCount a b k i = 0) ∧\n    (∀ j : ℕ, limit ≤ j → rightCount a b k j = 0) ∧\n    evaluate a b k = positiveSpectrum limit (leftCount a b k) (rightCount a b k)\n",
+    "state": "preparing",
+    "target_digest": "7f58433d72df7dea12f05e6a9494287a08c1651e91a78565a556159c5cbe2dfb"
+  },
+  "target_id": "proposition"
+}

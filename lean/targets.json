@@ -24,6 +24,30 @@
           "value": "Apéry 谱记录两个数值半群逐块的空缺区间数。在公共模数 kb 下作统一计算，可以确定排序后序列的每个谱值及其重数。"
         }
       },
+      "review": {
+        "boundary_cases": "The family includes a = 1 and k = 3. The right stream includes j = 0, endpoints may coincide, and both tails start at L inclusive. Residue zero is a semigroup member on both sides.",
+        "correspondence": {
+          "conclusion": "The target states that both reference streams vanish at indices at least b+k-2 and that the bounded evaluator returns the sorted positive source counts. This list with zero padding determines every spectrum entry.",
+          "correspondence": "For positive interior positions, membership at i*d-s and j*d+s is equivalent to satisfying the paper’s thresholds. The bounded representatives realize the same tests, and the interval count and list equality express the ordered spectrum.",
+          "definitions": "Sections 2 and 3 attach two numerical semigroups, Apéry thresholds at the shared modulus and strict threshold hole sets. The spectrum sorts both streams of contained interval counts with multiplicity and zero padding.",
+          "hypotheses": "The target universally quantifies a, b and k and uses the exact guards 0 < a, a < b, Nat.Coprime a b and 3 ≤ k. The shared modulus is d = k*b.",
+          "reviewer": "site-review-29LBCJZx0n4ERWB7q_N8qRIKYCW5Ff7pkETMPfFkuMY",
+          "scope": "The target covers the exact named family at d = kb. Nearby §8 questions concern similar ordering, extensions to more elements and a structural overshoot criterion. The broader §8(2) invitation has additional families.",
+          "source_statement": "Section 8(2), p. 21 asks for the spectrum at the maximal modulus d for other complete-intersection families and explicitly names {0,a,b,kb} with 0 < a < b, coprime a and b, and k ≥ 3."
+        },
+        "dependencies": "Paper dependencies are §2, pp. 5–6 and §§3.1–3.2, pp. 7–8. The target uses Mathlib additive closures, finite interval counting, natural arithmetic and list sorting. TrureTuring supplies fixed correspondence evidence for the rectangle and an indexed spectrum computation.",
+        "domains": "All parameters, block indices and residues are naturals. The first stream starts at 1 and the second starts at 0. Tested endpoint pairs lie in [1,d) and each candidate interval contains its endpoints.",
+        "evidence": {
+          "audit_sha256": "8d3b4b559bfa1d9b8cf27bf8c51f79e5050e7fc85ac70c902a283a67801f7603",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c2fc444d0e235f0715d1b296eb196ef8d6654828a6a0fc8c3f9076b9c1ffb6f7"
+        },
+        "nonvacuity": "The triple (1, 2, 3) satisfies the domain and gives a right hole at s = 1, j = 0. Correctness compares a fixed arithmetic evaluator with the independent semantics of additive closure.",
+        "preparer": "site-publication-d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
+        "reviewer": "site-review-29LBCJZx0n4ERWB7q_N8qRIKYCW5Ff7pkETMPfFkuMY",
+        "source_sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a",
+        "target_digest": "7f58433d72df7dea12f05e6a9494287a08c1651e91a78565a556159c5cbe2dfb"
+      },
       "source": {
         "authors": [
           "Prashant Chaudhary",
@@ -35,7 +59,7 @@
         "revision": "d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
         "sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7f58433d72df7dea12f05e6a9494287a08c1651e91a78565a556159c5cbe2dfb"
     }
   }
