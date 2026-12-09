@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-130933-3A59-ChaudharyKhandelwalAperySpectrumKb",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every pair of positive coprime integers $a<b$ and every integer $k\\ge 3$, compute the Apéry spectrum of $A_0=\\{0,a,b,kb\\}$ at modulus $d=kb$. Give the entire weakly decreasing sequence, including repeated values and the zero tail.",
+          "title": "Chaudhary–Khandelwal’s Apéry spectrum question at modulus kb for {0, a, b, kb}",
+          "value": "The spectrum records the interval counts of the two semigroups block by block. A uniform computation at the common modulus kb determines every count in the sorted sequence, with its multiplicity."
+        },
+        "zh": {
+          "statement": "对每一对互素正整数 $a<b$ 和每个整数 $k\\ge 3$，计算 $A_0=\\{0,a,b,kb\\}$ 在模数 $d=kb$ 下的 Apéry 谱。给出完整的非递增序列，保留重复值，并在所有正项之后补零。",
+          "title": "Chaudhary–Khandelwal 关于 {0, a, b, kb} 在模数 kb 下的 Apéry 谱问题",
+          "value": "Apéry 谱记录两个数值半群逐块的空缺区间数。在公共模数 kb 下作统一计算，可以确定排序后序列的每个谱值及其重数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Prashant Chaudhary",
+          "Kapil Khandelwal"
+        ],
+        "locator": "§8(2), “Other families,” p. 21 (printed and PDF), the family explicitly named in the question.",
+        "path": "README.md",
+        "prior_credit": "Chaudhary and Khandelwal posed the named family in §8(2). Their Theorem 5.4 computes the spectrum for k = 2 at modulus b. The TrureTuring dossier records a subsequent formal computation for k ≥ 3 at modulus kb.",
+        "revision": "d88ba7e44fbaba103b0ce3e0d06a37a3e2b4c924",
+        "sha256": "75a529f05923ef00d3d03f5b6a5a0aa48cae1129a119af3c241aceeab109c83a"
+      },
+      "state": "preparing",
+      "target_digest": "7f58433d72df7dea12f05e6a9494287a08c1651e91a78565a556159c5cbe2dfb"
+    }
+  }
 }
