@@ -4,7 +4,7 @@ import Target
 import Mathlib
 
 /-!
-# Apéry spectrum of {0, a, b, kb} at modulus kb
+Apéry spectrum of {0, a, b, kb} at modulus kb
 
 This file proves `wishpool_target_prop` from the frozen target for
 L4H-20261209-130933-3A59-ChaudharyKhandelwalAperySpectrumKb.
@@ -20,7 +20,7 @@ spectra, similar ordering and the three-distance theorem*, arXiv:2611.33046v1,
 > intersection families, such as {0, a, b, kb} with 0 < a < b coprime and k ≥ 3; for
 > k ≥ 3, b is not a modulus, since b ∉ S₂.
 
-https://arxiv.org/pdf/2611.33046v1#page=21
+https://arxiv.org/pdf/2611.33046v1 (p. 21)
 
 The question here is the computation for the entire named family at d = kb.
 The paper defines the interval count and semigroups in §2, pp. 5–6, the hole
@@ -30,10 +30,10 @@ sets in §3.1, Lemma 3.1 and Eq. (1), pp. 7–8, and the complete spectrum in
 The pinned `CKApery.family_spectrum` computes the descending spectrum with
 multiplicities and zero padding. The supporting `CKApery.Params.residue_witness`
 identifies the Apéry minima in the actual generated closures.
-https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.lean#L894-L906
-https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.lean#L235-L248
-https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/Blueprint/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.md#L189-L203
-https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/Problems/chaudhary-khandelwal-2026-apery-spectrum-kb.md#L13-L41
+https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.lean (lines 894–906)
+https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.lean (lines 235–248)
+https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/Blueprint/D5/S3/Arith/NumericalSemigroups/ChaudharyKhandelwalAperySpectrum.md (lines 189–203)
+https://github.com/the-omega-institute/trureturing/blob/be8eb694f6dca314c6079d297ed6aa45725b698a/Problems/chaudhary-khandelwal-2026-apery-spectrum-kb.md (lines 13–41)
 
 We include the pinned proof through `residue_witness` so that this file needs
 only the frozen Target and Mathlib. The bridge below uses the minima to turn
@@ -45,7 +45,7 @@ n gives the paper's entry λ_(n+1).
 -/
 
 /-!
-# Apéry spectra for four-element sets of the form {0, a, b, kb}
+Apéry spectra for four-element sets of the form {0, a, b, kb}
 
 The source spectrum uses Apéry minima and interval counts as in Chaudhary–Khandelwal,
 arXiv:2611.33046v1, §§3.1–3.2. The computation at modulus kb answers the named
