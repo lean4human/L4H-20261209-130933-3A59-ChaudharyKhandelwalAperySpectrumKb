@@ -422,7 +422,7 @@ private theorem kb_false_iff_not {flag : Bool} {p : Prop} (h : flag = true ↔ p
   cases flag <;> simp_all
 
 /-- The bounded evaluator in the original publication target computes the entire spectrum. -/
-theorem solution : wishpool_target_prop := by
+theorem wishpool_solution : wishpool_target_prop := by
   unfold wishpool_target_prop
   intro a b k ha hab hc hk
   dsimp only
