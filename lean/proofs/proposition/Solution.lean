@@ -390,9 +390,12 @@ private theorem kb_right_tail (P : CKApery.Params) (hb : P.b ≤ P.d)
   have hw : P.W q.1 q.2 % P.d = s := hright.1.2
   exact kb_add_multiple _ _ P.d _ _ hright.1.1 (hw.trans hresN.symm) hle
 
+-- Pass the decidability arguments explicitly so they can be inferred from the
+-- unfolded counts, including the classical instances in leftCount and rightCount.
 private theorem kb_intervalCount_congr {d : ℕ} {f g : ℕ → Prop}
-    [DecidablePred f] [DecidablePred g] (h : ∀ s, 1 ≤ s → s < d → (f s ↔ g s)) :
-    intervalCount d f = intervalCount d g := by
+    (decF : DecidablePred f) (decG : DecidablePred g)
+    (h : ∀ s, 1 ≤ s → s < d → (f s ↔ g s)) :
+    @intervalCount d f decF = @intervalCount d g decG := by
   simp only [intervalCount, Finset.product_eq_sprod]
   apply congrArg Finset.card
   apply Finset.filter_congr
@@ -408,8 +411,8 @@ private theorem kb_intervalCount_congr {d : ℕ} {f g : ℕ → Prop}
   · rintro ⟨horder, hall⟩
     exact ⟨horder, fun s hs => (hinside s hs).mpr (hall s hs)⟩
 
-private theorem kb_intervalCount_zero {d : ℕ} {f : ℕ → Prop} [DecidablePred f]
-    (h : ∀ s, 1 ≤ s → s < d → ¬ f s) : intervalCount d f = 0 := by
+private theorem kb_intervalCount_zero {d : ℕ} {f : ℕ → Prop} (decF : DecidablePred f)
+    (h : ∀ s, 1 ≤ s → s < d → ¬ f s) : @intervalCount d f decF = 0 := by
   simp only [intervalCount, Finset.product_eq_sprod, Finset.card_filter_eq_zero_iff]
   intro e he hholes
   have hbounds := Finset.mem_Ico.mp (Finset.mem_product.mp he).1
@@ -432,11 +435,11 @@ theorem wishpool_solution : wishpool_target_prop := by
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
     simp only [leftCount]
-    refine @kb_intervalCount_zero _ _ _ ?_
+    refine kb_intervalCount_zero _ ?_
     exact fun s _ hs H => H (kb_left_tail P hb hi hs)
   · intro j hj
     simp only [rightCount]
-    refine @kb_intervalCount_zero _ _ _ ?_
+    refine kb_intervalCount_zero _ ?_
     exact fun s _ hs H => H (kb_right_tail P hb hj hs)
   · simp only [evaluate]
     have hleft :
@@ -444,7 +447,7 @@ theorem wishpool_solution : wishpool_target_prop := by
           hasRepresentative b k a b (i * (k * b) - s) = false)) = leftCount a b k := by
       funext i
       simp only [leftCount]
-      refine @kb_intervalCount_congr _ _ _ _ _ ?_
+      refine kb_intervalCount_congr _ _ ?_
       exact fun s _ _ => kb_false_iff_not (kb_left_test P hd (i * (k * b) - s))
     have hright :
         (fun j => intervalCount (k * b) (fun s =>
@@ -452,6 +455,6 @@ theorem wishpool_solution : wishpool_target_prop := by
           rightCount a b k := by
       funext j
       simp only [rightCount]
-      refine @kb_intervalCount_congr _ _ _ _ _ ?_
+      refine kb_intervalCount_congr _ _ ?_
       exact fun s _ _ => kb_false_iff_not (kb_right_test P hd (j * (k * b) + s))
     rw [hleft, hright]
