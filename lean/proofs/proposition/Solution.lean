@@ -52,9 +52,7 @@ arXiv:2611.33046v1, §§3.1–3.2. The computation at modulus kb answers the nam
 family in §8(2).
 -/
 
-namespace CKApery
-
-structure Params where
+structure CKApery.Params where
   a : ℕ
   b : ℕ
   k : ℕ
@@ -63,36 +61,32 @@ structure Params where
   coprime : Nat.Coprime a b
   k_ge : 3 ≤ k
 
-namespace Params
+def CKApery.Params.d (P : CKApery.Params) : ℕ := P.k * P.b
 
-variable (P : Params)
+private theorem CKApery.Params.b_pos (P : CKApery.Params) : 0 < P.b := P.a_pos.trans P.a_lt_b
 
-def d : ℕ := P.k * P.b
-
-private theorem b_pos : 0 < P.b := P.a_pos.trans P.a_lt_b
-
-private theorem b_le_d : P.b ≤ P.d := by
-  unfold d
+private theorem CKApery.Params.b_le_d (P : CKApery.Params) : P.b ≤ P.d := by
+  unfold CKApery.Params.d
   have hk : 1 ≤ P.k := by have := P.k_ge; omega
   simpa using Nat.mul_le_mul_right P.b hk
 
-private theorem d_pos : 0 < P.d := P.b_pos.trans_le P.b_le_d
+private theorem CKApery.Params.d_pos (P : CKApery.Params) : 0 < P.d := P.b_pos.trans_le P.b_le_d
 
-abbrev Rect := Fin P.b × Fin P.k
+abbrev CKApery.Params.Rect (P : CKApery.Params) := Fin P.b × Fin P.k
 
-def L (x y : ℕ) : ℕ := P.a * x + P.b * y
+def CKApery.Params.L (P : CKApery.Params) (x y : ℕ) : ℕ := P.a * x + P.b * y
 
-def W (x y : ℕ) : ℕ := (P.d - P.a) * x + (P.d - P.b) * y
+def CKApery.Params.W (P : CKApery.Params) (x y : ℕ) : ℕ := (P.d - P.a) * x + (P.d - P.b) * y
 
-private theorem L_add_W (x y : ℕ) : P.L x y + P.W x y = P.d * (x + y) := by
+private theorem CKApery.Params.L_add_W (P : CKApery.Params) (x y : ℕ) : P.L x y + P.W x y = P.d * (x + y) := by
   have ha := (P.a_lt_b.le).trans P.b_le_d
   have hb := P.b_le_d
-  unfold L W
+  unfold CKApery.Params.L CKApery.Params.W
   zify [ha, hb]
   ring
 
 /-- The two natural carries for a nonnegative coefficient pair. -/
-private theorem two_carries (p z : ℕ) :
+private theorem CKApery.Params.two_carries (P : CKApery.Params) (p z : ℕ) :
     ∃ (q : P.Rect) (m n : ℕ),
       p = (q.1 : ℕ) + P.b * m ∧
       z + P.a * m = (q.2 : ℕ) + P.k * n ∧
@@ -106,7 +100,7 @@ private theorem two_carries (p z : ℕ) :
   have hzy : z + P.a * m = (y : ℕ) + P.k * n :=
     (Nat.mod_add_div (z + P.a * m) P.k).symm
   have hL : P.L p z = P.L x y + n * P.d := by
-    unfold L d
+    unfold CKApery.Params.L CKApery.Params.d
     calc
       P.a * p + P.b * z = P.a * x + P.b * (z + P.a * m) := by rw [hpx]; ring
       _ = _ := by rw [hzy]; ring
@@ -115,17 +109,17 @@ private theorem two_carries (p z : ℕ) :
     have hb := P.b_le_d
     have ha := hab.trans hb
     have hk : 1 ≤ P.k := by have := P.k_ge; omega
-    unfold W
+    unfold CKApery.Params.W
     zify [ha, hb, hab, hk] at hpx hzy ⊢
-    simp only [d, Nat.cast_mul]
+    simp only [CKApery.Params.d, Nat.cast_mul]
     linear_combination ((P.k : ℤ) * P.b - P.a) * hpx + ((P.k : ℤ) * P.b - P.b) * hzy
   exact ⟨(x,y), m, n, hpx, hzy, hL, hW⟩
 
-private def leftRes (q : P.Rect) : Fin P.d := ⟨P.L q.1 q.2 % P.d, Nat.mod_lt _ P.d_pos⟩
+private def CKApery.Params.leftRes (P : CKApery.Params) (q : P.Rect) : Fin P.d := ⟨P.L q.1 q.2 % P.d, Nat.mod_lt _ P.d_pos⟩
 
-def rightRes (q : P.Rect) : Fin P.d := ⟨P.W q.1 q.2 % P.d, Nat.mod_lt _ P.d_pos⟩
+def CKApery.Params.rightRes (P : CKApery.Params) (q : P.Rect) : Fin P.d := ⟨P.W q.1 q.2 % P.d, Nat.mod_lt _ P.d_pos⟩
 
-private theorem leftRes_injective : Function.Injective P.leftRes := by
+private theorem CKApery.Params.leftRes_injective (P : CKApery.Params) : Function.Injective P.leftRes := by
   intro q q' h
   have hL : P.L q.1 q.2 ≡ P.L q'.1 q'.2 [MOD P.d] :=
     congrArg Fin.val h
@@ -138,25 +132,25 @@ private theorem leftRes_injective : Function.Injective P.leftRes := by
     (Nat.ModEq.cancel_left_of_coprime P.coprime.symm
       (hbY.add_right_cancel hmodb)).eq_of_lt_of_lt q.1.isLt q'.1.isLt
   have hy : (q.2 : ℕ) = (q'.2 : ℕ) := by
-    unfold L at hL
+    unfold CKApery.Params.L at hL
     rw [hx] at hL
     have hY := Nat.ModEq.add_left_cancel' _ hL
     have hY' : (q.2 : ℕ) * P.b ≡ (q'.2 : ℕ) * P.b [MOD P.k * P.b] := by
-      simpa only [d, Nat.mul_comm P.b] using hY
+      simpa only [CKApery.Params.d, Nat.mul_comm P.b] using hY
     exact (Nat.ModEq.mul_right_cancel' P.b_pos.ne' hY').eq_of_lt_of_lt q.2.isLt q'.2.isLt
   exact Prod.ext (Fin.ext hx) (Fin.ext hy)
 
-private theorem residue_sum (q : P.Rect) : P.L q.1 q.2 + P.W q.1 q.2 ≡ 0 [MOD P.d] := by
+private theorem CKApery.Params.residue_sum (P : CKApery.Params) (q : P.Rect) : P.L q.1 q.2 + P.W q.1 q.2 ≡ 0 [MOD P.d] := by
   rw [P.L_add_W]
   exact Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)
 
-private theorem leftRes_bijective : Function.Bijective P.leftRes := by
+private theorem CKApery.Params.leftRes_bijective (P : CKApery.Params) : Function.Bijective P.leftRes := by
   rw [Fintype.bijective_iff_injective_and_card]
-  exact ⟨P.leftRes_injective, by simp [d, Nat.mul_comm]⟩
+  exact ⟨P.leftRes_injective, by simp [CKApery.Params.d, Nat.mul_comm]⟩
 
-private theorem rightRes_bijective : Function.Bijective P.rightRes := by
+private theorem CKApery.Params.rightRes_bijective (P : CKApery.Params) : Function.Bijective P.rightRes := by
   rw [Fintype.bijective_iff_injective_and_card]
-  refine ⟨?_, by simp [d, Nat.mul_comm]⟩
+  refine ⟨?_, by simp [CKApery.Params.d, Nat.mul_comm]⟩
   intro q q' h
   apply P.leftRes_injective
   apply Fin.ext
@@ -164,11 +158,11 @@ private theorem rightRes_bijective : Function.Bijective P.rightRes := by
     ((P.residue_sum q).trans (P.residue_sum q').symm)
 
 /-- Coefficient membership for the two three-generator additive monoids. -/
-private def Left (t : ℕ) : Prop := ∃ p z c : ℕ, t = P.L p z + c * P.d
+private def CKApery.Params.Left (P : CKApery.Params) (t : ℕ) : Prop := ∃ p z c : ℕ, t = P.L p z + c * P.d
 
-private def Right (t : ℕ) : Prop := ∃ p z c : ℕ, t = P.W p z + c * P.d
+private def CKApery.Params.Right (P : CKApery.Params) (t : ℕ) : Prop := ∃ p z c : ℕ, t = P.W p z + c * P.d
 
-private theorem generated_three_iff (g h d t : ℕ) :
+private theorem CKApery.Params.generated_three_iff (g h d t : ℕ) :
     t ∈ AddSubmonoid.closure ({g, h, d} : Set ℕ) ↔
       ∃ p z c : ℕ, t = g * p + h * z + c * d := by
   constructor
@@ -193,15 +187,15 @@ private theorem generated_three_iff (g h d t : ℕ) :
     simpa only [Nat.nsmul_eq_mul, Nat.mul_comm p g, Nat.mul_comm z h] using
       S.add_mem (S.add_mem (S.nsmul_mem hg p) (S.nsmul_mem hh z)) (S.nsmul_mem hd c)
 
-private theorem left_eq_closure (t : ℕ) :
+private theorem CKApery.Params.left_eq_closure (P : CKApery.Params) (t : ℕ) :
     P.Left t ↔ t ∈ AddSubmonoid.closure ({P.a, P.b, P.d} : Set ℕ) :=
-  (generated_three_iff P.a P.b P.d t).symm
+  (CKApery.Params.generated_three_iff P.a P.b P.d t).symm
 
-private theorem right_eq_closure (t : ℕ) :
+private theorem CKApery.Params.right_eq_closure (P : CKApery.Params) (t : ℕ) :
     P.Right t ↔ t ∈ AddSubmonoid.closure ({P.d - P.a, P.d - P.b, P.d} : Set ℕ) :=
-  (generated_three_iff (P.d - P.a) (P.d - P.b) P.d t).symm
+  (CKApery.Params.generated_three_iff (P.d - P.a) (P.d - P.b) P.d t).symm
 
-private theorem left_progression (q : P.Rect) (t : ℕ)
+private theorem CKApery.Params.left_progression (P : CKApery.Params) (q : P.Rect) (t : ℕ)
     (hr : t % P.d = P.leftRes q) :
     P.Left t ↔ ∃ c : ℕ, t = P.L q.1 q.2 + c * P.d := by
   constructor
@@ -217,7 +211,7 @@ private theorem left_progression (q : P.Rect) (t : ℕ)
   · rintro ⟨c, ht⟩
     exact ⟨q.1, q.2, c, ht⟩
 
-private theorem right_progression (q : P.Rect) (t : ℕ)
+private theorem CKApery.Params.right_progression (P : CKApery.Params) (q : P.Rect) (t : ℕ)
     (hr : t % P.d = P.rightRes q) :
     P.Right t ↔ ∃ c : ℕ, t = P.W q.1 q.2 + c * P.d := by
   constructor
@@ -238,7 +232,7 @@ private theorem right_progression (q : P.Rect) (t : ℕ)
   · rintro ⟨c, ht⟩
     exact ⟨q.1, q.2, c, ht⟩
 
-private theorem left_minimum (q : P.Rect) :
+private theorem CKApery.Params.left_minimum (P : CKApery.Params) (q : P.Rect) :
     IsLeast {t : ℕ | P.Left t ∧ t % P.d = P.leftRes q} (P.L q.1 q.2) := by
   constructor
   · exact ⟨⟨q.1, q.2, 0, by simp⟩, rfl⟩
@@ -246,7 +240,7 @@ private theorem left_minimum (q : P.Rect) :
     obtain ⟨c, rfl⟩ := (P.left_progression q t ht.2).mp ht.1
     exact Nat.le_add_right _ _
 
-private theorem right_minimum (q : P.Rect) :
+private theorem CKApery.Params.right_minimum (P : CKApery.Params) (q : P.Rect) :
     IsLeast {t : ℕ | P.Right t ∧ t % P.d = P.rightRes q} (P.W q.1 q.2) := by
   constructor
   · exact ⟨⟨q.1, q.2, 0, by simp⟩, rfl⟩
@@ -255,10 +249,10 @@ private theorem right_minimum (q : P.Rect) :
     exact Nat.le_add_right _ _
 
 /-- The opposite residue in the same modulus. -/
-def negRes (s : Fin P.d) : Fin P.d :=
+def CKApery.Params.negRes (P : CKApery.Params) (s : Fin P.d) : Fin P.d :=
   ⟨(P.d - s) % P.d, Nat.mod_lt _ P.d_pos⟩
 
-private theorem leftRes_eq_neg (q : P.Rect) : P.leftRes q = P.negRes (P.rightRes q) := by
+private theorem CKApery.Params.leftRes_eq_neg (P : CKApery.Params) (q : P.Rect) : P.leftRes q = P.negRes (P.rightRes q) := by
   let s := P.rightRes q
   have h₁ : P.L q.1 q.2 + (s : ℕ) ≡ 0 [MOD P.d] :=
     ((Nat.mod_modEq _ _).add_left _).trans (P.residue_sum q)
@@ -269,7 +263,7 @@ private theorem leftRes_eq_neg (q : P.Rect) : P.leftRes q = P.negRes (P.rightRes
   exact Nat.ModEq.add_right_cancel' (s : ℕ) (h₁.trans h₂.symm)
 
 /-- Each residue has a unique rectangle witness that computes both Apéry minima. -/
-theorem residue_witness (s : Fin P.d) :
+theorem CKApery.Params.residue_witness (P : CKApery.Params) (s : Fin P.d) :
     ∃! q : P.Rect, P.rightRes q = s ∧
       IsLeast {t : ℕ | t ∈ AddSubmonoid.closure ({P.a, P.b, P.d} : Set ℕ) ∧
         t % P.d = P.negRes s} (P.L q.1 q.2) ∧
@@ -282,9 +276,6 @@ theorem residue_witness (s : Fin P.d) :
   · simpa only [← P.right_eq_closure] using P.right_minimum q
   · intro r hr
     exact P.rightRes_bijective.injective hr.1
-
-end Params
-end CKApery
 
 /-!
 The following bridge continues the retained implementation for this exact
