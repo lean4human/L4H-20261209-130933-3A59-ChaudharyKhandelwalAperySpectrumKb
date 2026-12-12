@@ -393,29 +393,27 @@ private theorem kb_right_tail (P : CKApery.Params) (hb : P.b ≤ P.d)
 private theorem kb_intervalCount_congr {d : ℕ} {f g : ℕ → Prop}
     [DecidablePred f] [DecidablePred g] (h : ∀ s, 1 ≤ s → s < d → (f s ↔ g s)) :
     intervalCount d f = intervalCount d g := by
-  unfold intervalCount
+  simp only [intervalCount, Finset.product_eq_sprod]
   apply congrArg Finset.card
-  ext e
-  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Ico, Finset.mem_Icc]
+  apply Finset.filter_congr
+  intro e he
+  have hlo : 1 ≤ e.1 := (Finset.mem_Ico.mp (Finset.mem_product.mp he).1).1
+  have hhi : e.2 < d := (Finset.mem_Ico.mp (Finset.mem_product.mp he).2).2
+  have hinside (s : ℕ) (hs : s ∈ Finset.Icc e.1 e.2) : f s ↔ g s := by
+    have hbounds := Finset.mem_Icc.mp hs
+    exact h s (hlo.trans hbounds.1) (hbounds.2.trans_lt hhi)
   constructor
-  · rintro ⟨he, horder, hall⟩
-    exact ⟨he, horder, fun s hs => (h s (he.1.1.trans hs.1) (hs.2.trans_lt he.2.2)).mp
-      (hall s hs)⟩
-  · rintro ⟨he, horder, hall⟩
-    exact ⟨he, horder, fun s hs => (h s (he.1.1.trans hs.1) (hs.2.trans_lt he.2.2)).mpr
-      (hall s hs)⟩
+  · rintro ⟨horder, hall⟩
+    exact ⟨horder, fun s hs => (hinside s hs).mp (hall s hs)⟩
+  · rintro ⟨horder, hall⟩
+    exact ⟨horder, fun s hs => (hinside s hs).mpr (hall s hs)⟩
 
 private theorem kb_intervalCount_zero {d : ℕ} {f : ℕ → Prop} [DecidablePred f]
     (h : ∀ s, 1 ≤ s → s < d → ¬ f s) : intervalCount d f = 0 := by
-  unfold intervalCount
-  have he :
-      (((Finset.Ico 1 d).product (Finset.Ico 1 d)).filter fun e =>
-        e.1 ≤ e.2 ∧ ∀ s ∈ Finset.Icc e.1 e.2, f s) = ∅ := by
-    ext e
-    simp only [Finset.mem_empty, iff_false, Finset.mem_filter, Finset.mem_product, Finset.mem_Ico]
-    rintro ⟨he, horder, hall⟩
-    exact h e.1 he.1.1 he.1.2 (hall e.1 (Finset.mem_Icc.mpr ⟨le_rfl, horder⟩))
-  rw [he, Finset.card_empty]
+  simp only [intervalCount, Finset.product_eq_sprod, Finset.card_filter_eq_zero_iff]
+  intro e he hholes
+  have hbounds := Finset.mem_Ico.mp (Finset.mem_product.mp he).1
+  exact h e.1 hbounds.1 hbounds.2 (hholes.2 e.1 (Finset.mem_Icc.mpr ⟨le_rfl, hholes.1⟩))
 
 private theorem kb_false_iff_not {flag : Bool} {p : Prop} (h : flag = true ↔ p) :
     flag = false ↔ ¬ p := by
@@ -433,25 +431,27 @@ theorem wishpool_solution : wishpool_target_prop := by
   have hd : 0 < P.d := hbpos.trans_le hb
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
-    unfold leftCount
-    exact kb_intervalCount_zero (fun s _ hs H => H (kb_left_tail P hb hi hs))
+    simp only [leftCount]
+    refine @kb_intervalCount_zero _ _ _ ?_
+    exact fun s _ hs H => H (kb_left_tail P hb hi hs)
   · intro j hj
-    unfold rightCount
-    exact kb_intervalCount_zero (fun s _ hs H => H (kb_right_tail P hb hj hs))
-  · unfold evaluate
+    simp only [rightCount]
+    refine @kb_intervalCount_zero _ _ _ ?_
+    exact fun s _ hs H => H (kb_right_tail P hb hj hs)
+  · simp only [evaluate]
     have hleft :
         (fun i => intervalCount (k * b) (fun s =>
           hasRepresentative b k a b (i * (k * b) - s) = false)) = leftCount a b k := by
       funext i
-      unfold leftCount
-      exact kb_intervalCount_congr (fun s _ _ =>
-        kb_false_iff_not (kb_left_test P hd (i * (k * b) - s)))
+      simp only [leftCount]
+      refine @kb_intervalCount_congr _ _ _ _ _ ?_
+      exact fun s _ _ => kb_false_iff_not (kb_left_test P hd (i * (k * b) - s))
     have hright :
         (fun j => intervalCount (k * b) (fun s =>
           hasRepresentative b k (k * b - a) (k * b - b) (j * (k * b) + s) = false)) =
           rightCount a b k := by
       funext j
-      unfold rightCount
-      exact kb_intervalCount_congr (fun s _ _ =>
-        kb_false_iff_not (kb_right_test P hd (j * (k * b) + s)))
+      simp only [rightCount]
+      refine @kb_intervalCount_congr _ _ _ _ _ ?_
+      exact fun s _ _ => kb_false_iff_not (kb_right_test P hd (j * (k * b) + s))
     rw [hleft, hright]
